@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+    <title>Guia do Cinéfilo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #08090d;
+            --surface: #12141c;
+            --surface-2: #1a1d28;
+            --border: #2a2f3d;
+            --accent: #66fcf1;
+            --accent-dim: #45a29e;
+            --gold: #e8c547;
+            --text: #e8eaed;
+            --muted: #8b92a5;
+            --danger: #ff6b6b;
+            --radius: 14px;
+            --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(102, 252, 241, 0.08), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(232, 197, 71, 0.05), transparent);
+            color: var(--text);
+            margin: 0;
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px 48px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 48px 0 32px;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 0 8px;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--accent), #a8fff8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            color: var(--muted);
+            font-size: 1.05rem;
+            margin: 0 0 28px;
+            font-weight: 300;
+        }
+
+        .search-wrap {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 10px;
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .search-box input::placeholder { color: var(--muted); }
+        .search-box input:focus { box-shadow: 0 0 0 2px rgba(102, 252, 241, 0.35); }
+
+        .search-box button {
+            padding: 14px 28px;
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            white-space: nowrap;
+        }
+
+        .search-box button:hover { background: var(--accent-dim); }
+        .search-box button:active { transform: scale(0.98); }
+        .search-box button:disabled { opacity: 0.6; cursor: wait; }
+
+        .error-msg {
+            color: var(--danger);
+            margin-top: 16px;
+            font-weight: 500;
+            min-height: 1.5em;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 48px;
+            color: var(--muted);
+        }
+
+        .loading.visible { display: block; }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Movie result */
+        .movie-result {
+            display: none;
+            margin-top: 36px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .movie-result.visible { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .movie-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: calc(var(--radius) + 4px);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 220px 1fr;
+        }
+
+        @media (max-width: 720px) {
+            .movie-card { grid-template-columns: 1fr; }
+            .poster-wrap { max-height: 320px; }
+        }
+
+        .poster-wrap {
+            position: relative;
+            background: var(--surface-2);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 100%;
+            min-height: 320px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .movie-body {
+            padding: 28px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .movie-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0;
+            line-height: 1.2;
+            color: var(--text);
+        }
+
+        .movie-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .badge.gold { color: var(--gold); border-color: rgba(232, 197, 71, 0.35); }
+        .badge.accent { color: var(--accent); border-color: rgba(102, 252, 241, 0.35); }
+
+        .genres {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .genre-tag {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            background: rgba(102, 252, 241, 0.1);
+            color: var(--accent);
+            border-radius: 6px;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin: 8px 0 4px;
+        }
+
+        .movie-plot {
+            font-size: 0.95rem;
+            color: var(--muted);
+            margin: 0;
+            line-height: 1.65;
+        }
+
+        /* Where to watch */
+        .watch-section {
+            margin-top: 8px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .watch-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .provider-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .provider-chip:hover { border-color: var(--accent); }
+
+        .provider-chip img {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            object-fit: contain;
+            background: #000;
+        }
+
+        .watch-type {
+            font-size: 0.7rem;
+            color: var(--muted);
+            display: block;
+        }
+
+        .watch-empty {
+            color: var(--muted);
+            font-size: 0.9rem;
+            padding: 12px 16px;
+            background: var(--surface-2);
+            border-radius: 10px;
+            border: 1px dashed var(--border);
+        }
+
+        .watch-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: var(--accent);
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        .watch-link:hover { text-decoration: underline; }
+
+        /* Trending / empty state */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin: 40px 0 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .section-header span {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .trending-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+        }
+
+        .trend-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .trend-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .trend-card img {
+            width: 100%;
+            aspect-ratio: 2/3;
+            object-fit: cover;
+            display: block;
+        }
+
+        .trend-card .info {
+            padding: 12px;
+        }
+
+        .trend-card .title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 0 0 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .trend-card .year {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .trend-card .rating {
+            font-size: 0.8rem;
+            color: var(--gold);
+            margin-top: 4px;
+        }
+
+        footer {
+            margin-top: 56px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        /* Topbar */
+        :root { --nav-radius: 999px; }
+
+        body { padding-top: 72px; }
+
+        .topbar-wrap {
+            position: fixed;
+            top: 16px;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            padding: 0 16px;
+            pointer-events: none;
+        }
+
+        .topbar {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--nav-radius);
+            box-shadow: var(--shadow);
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: var(--nav-radius);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .nav-btn:hover { background: var(--surface-2); }
+        .nav-btn.active { background: var(--accent); color: var(--bg); }
+
+        .nav-dropdown { position: relative; }
+
+        .nav-dropdown .menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            min-width: 220px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 8px;
+            box-shadow: var(--shadow);
+            overflow: visible;
+            max-height: none;
+        }
+
+        .nav-dropdown.open .menu { display: grid; }
+
+        .nav-dropdown .menu.menu-generos {
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .nav-dropdown .menu a {
+            display: block;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .nav-dropdown .menu a:hover { background: var(--surface-2); }
+
+        a.genre-tag {
+            text-decoration: none;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        a.genre-tag:hover {
+            background: rgba(102, 252, 241, 0.25);
+            transform: translateY(-1px);
+        }
+
+        a.provider-chip {
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        a.provider-chip:hover {
+            border-color: var(--accent);
+            background: rgba(102, 252, 241, 0.06);
+        }
+
+        .detail-toolbar {
+            display: none;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .detail-toolbar.visible { display: flex; }
+
+        .btn-action {
+            padding: 10px 18px;
+            border-radius: var(--nav-radius);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        .btn-voltar {
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .btn-voltar:hover { border-color: var(--accent); }
+
+        .btn-favorito {
+            background: var(--surface-2);
+            color: var(--gold);
+        }
+
+        .btn-favorito:hover { border-color: var(--gold); }
+
+        .btn-favorito.ativo {
+            background: rgba(232, 197, 71, 0.15);
+            border-color: var(--gold);
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar-wrap">
+        <nav class="topbar" aria-label="Navegação principal">
+            <a href="index.html" class="nav-btn active">Home</a>
+            <a href="generos.html" class="nav-btn">Gêneros</a>
+            <a href="favoritos.html" class="nav-btn">Favoritos⭐</a>
+        </nav>
+    </div>
+
+    <div class="page">
+        <header class="header">
+            <h1 class="logo">Guia do Cinéfilo Pro</h1>
+            <p class="tagline">Descubra sinopses, avaliações e onde assistir seus filmes favoritos</p>
+            <div class="search-wrap">
+                <div class="search-box">
+                    <input type="text" id="movie-input" placeholder="Digite o nome do filme (ex: De Volta para o Futuro)..." autocomplete="off">
+                    <button type="button" id="btn-buscar" onclick="buscarFilme()">Buscar</button>
+                </div>
+                <div id="erro" class="error-msg"></div>
+            </div>
+        </header>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Buscando informações do filme...</p>
+        </div>
+
+        <section id="movie-result" class="movie-result">
+            <div id="detail-toolbar" class="detail-toolbar">
+                <button type="button" class="btn-action btn-voltar" id="btn-voltar">← Voltar</button>
+                <button type="button" class="btn-action btn-favorito" id="btn-favorito">Adicionar aos favoritos⭐</button>
+            </div>
+            <article class="movie-card">
+                <div class="poster-wrap">
+                    <img id="poster" class="movie-poster" src="" alt="Poster do filme">
+                </div>
+                <div class="movie-body">
+                    <h2 id="titulo" class="movie-title"></h2>
+                    <div class="movie-meta-row" id="meta-badges"></div>
+                    <div class="genres" id="genres"></div>
+                    <div>
+                        <p class="section-label">Sinopse</p>
+                        <p id="sinopse" class="movie-plot"></p>
+                    </div>
+                    <div class="watch-section">
+                        <p class="section-label">Onde assistir no Brasil</p>
+                        <div id="watch-providers" class="watch-grid"></div>
+                        <a id="watch-link" class="watch-link" href="#" target="_blank" rel="noopener" style="display:none">Ver todas as opções no JustWatch →</a>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <section id="trending-section">
+            <div class="section-header">
+                <h2>Em alta esta semana</h2>
+                <span>Clique em um filme para ver detalhes</span>
+            </div>
+            <div id="trending-grid" class="trending-grid"></div>
+        </section>
+
+        <footer>
+            Dados por <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
+            · Disponibilidade de streaming via TMDB / JustWatch
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const API_KEY = 'a495061c643462662551b469f782de09';
+        const IMG_BASE = 'https://image.tmdb.org/t/p';
+        const PAIS = 'BR';
+
+        const input = document.getElementById('movie-input');
+        const btnBuscar = document.getElementById('btn-buscar');
+        const erroDiv = document.getElementById('erro');
+        const loading = document.getElementById('loading');
+        const movieResult = document.getElementById('movie-result');
+        const trendingSection = document.getElementById('trending-section');
+        const detailToolbar = document.getElementById('detail-toolbar');
+        const btnVoltar = document.getElementById('btn-voltar');
+        const btnFavorito = document.getElementById('btn-favorito');
+        let tituloAtual = '';
+        let tipoAtualMidia = 'movie';
+        let midiaAtual = null;
+
+        function getHomeState() {
+            return {
+                scrollY: window.scrollY,
+                input: input.value,
+                movieId: movieResult.classList.contains('visible') && midiaAtual ? midiaAtual.id : null,
+                movieTipo: midiaAtual?.tipo || 'movie',
+                trendingHidden: trendingSection.style.display === 'none'
+            };
+        }
+
+        Cinefilo.ligarNavPersistencia(getHomeState, 'home');
+
+        btnVoltar.addEventListener('click', voltarFilme);
+        btnFavorito.addEventListener('click', () => {
+            if (!midiaAtual) return;
+            const add = Cinefilo.toggleFavorito(midiaAtual);
+            atualizarBotaoFavorito();
+        });
+
+        function atualizarBotaoFavorito() {
+            if (!midiaAtual) return;
+            const ativo = Cinefilo.isFavorito(midiaAtual.id, midiaAtual.tipo);
+            btnFavorito.textContent = ativo ? 'Remover dos favoritos⭐' : 'Adicionar aos favoritos⭐';
+            btnFavorito.classList.toggle('ativo', ativo);
+        }
+
+        function voltarFilme() {
+            const from = new URLSearchParams(window.location.search).get('from');
+            if (from) {
+                Cinefilo.voltar();
+                return;
+            }
+            movieResult.classList.remove('visible');
+            detailToolbar.classList.remove('visible');
+            trendingSection.style.display = 'block';
+            midiaAtual = null;
+            const state = Cinefilo.getPageState('home');
+            if (state?.scrollY != null) Cinefilo.restaurarScroll(state.scrollY, 50);
+            history.replaceState({}, '', 'index.html');
+        }
+
+        function salvarHomeAntesDeMidia() {
+            Cinefilo.savePageState('home', getHomeState());
+        }
+
+        async function restoreHome(state) {
+            if (!state) {
+                await carregarEmAlta();
+                return;
+            }
+            input.value = state.input || '';
+            if (state.movieId) {
+                await carregarMidiaPorId(state.movieId, state.movieTipo || 'movie', true);
+                Cinefilo.restaurarScroll(state.scrollY, 150);
+            } else {
+                movieResult.classList.remove('visible');
+                detailToolbar.classList.remove('visible');
+                trendingSection.style.display = 'block';
+                await carregarEmAlta();
+                Cinefilo.restaurarScroll(state.scrollY, 100);
+            }
+        }
+
+        const URL_PROVEDORES = {
+            8: (q) => `https://www.netflix.com/search?q=${q}`,
+            119: (q) => `https://www.primevideo.com/-/pt/search?keyword=${q}`,
+            337: (q) => `https://www.disneyplus.com/search/${q}`,
+            350: (q) => `https://tv.apple.com/search?term=${q}`,
+            384: (q) => `https://play.max.com/search?q=${q}`,
+            531: (q) => `https://www.paramountplus.com/br/search/${q}`,
+            283: (q) => `https://www.crunchyroll.com/pt-br/search?q=${q}`,
+            307: (q) => `https://globoplay.globo.com/busca/?q=${q}`,
+            2: (q) => `https://www.apple.com/br/search/${q}`,
+            3: (q) => `https://play.google.com/store/search?q=${q}&c=movies`,
+            167: (q) => `https://www.clarovideo.com/brasil/search?q=${q}`,
+            1899: (q) => `https://www.starplus.com/search/${q}`
+        };
+
+        function urlProvedor(providerId, titulo, linkJustWatch) {
+            const q = encodeURIComponent(titulo);
+            const fn = URL_PROVEDORES[providerId];
+            return fn ? fn(q) : (linkJustWatch || '#');
+        }
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') buscarFilme();
+        });
+
+        function setLoading(ativo) {
+            loading.classList.toggle('visible', ativo);
+            btnBuscar.disabled = ativo;
+        }
+
+        function formatarDuracao(minutos) {
+            if (!minutos) return null;
+            const h = Math.floor(minutos / 60);
+            const m = minutos % 60;
+            return h ? `${h}h ${m}min` : `${m}min`;
+        }
+
+        function renderBadges(detalhes) {
+            const badges = [];
+            const dataLanc = detalhes.release_date || detalhes.first_air_date;
+            const ano = dataLanc ? dataLanc.split('-')[0] : '—';
+            badges.push(`<span class="badge">${ano}</span>`);
+            if (detalhes.vote_average) {
+                badges.push(`<span class="badge gold">★ ${detalhes.vote_average.toFixed(1)}</span>`);
+            }
+            const runtime = detalhes.runtime || detalhes.episode_run_time?.[0];
+            const duracao = formatarDuracao(runtime);
+            if (duracao) badges.push(`<span class="badge">${duracao}</span>`);
+            if (detalhes.original_language) {
+                const idiomas = { en: 'Inglês', pt: 'Português', es: 'Espanhol', fr: 'Francês', ja: 'Japonês', ko: 'Coreano' };
+                const lang = idiomas[detalhes.original_language] || detalhes.original_language.toUpperCase();
+                badges.push(`<span class="badge accent">${lang}</span>`);
+            }
+            document.getElementById('meta-badges').innerHTML = badges.join('');
+        }
+
+        function renderGeneros(detalhes, tipoMidia = 'movie') {
+            const el = document.getElementById('genres');
+            if (!detalhes.genres?.length) {
+                el.innerHTML = '';
+                return;
+            }
+            el.innerHTML = detalhes.genres.map(g =>
+                `<a href="generos.html?tipo=${tipoMidia}&genero=${g.id}" class="genre-tag" data-genre-link>${g.name}</a>`
+            ).join('');
+            el.querySelectorAll('[data-genre-link]').forEach(a => {
+                a.addEventListener('click', () => {
+                    Cinefilo.savePageState('home', getHomeState());
+                    Cinefilo.setReturn('home', window.location.href);
+                });
+            });
+        }
+
+        function renderOndeAssistir(providersData, tituloFilme) {
+            const container = document.getElementById('watch-providers');
+            const linkEl = document.getElementById('watch-link');
+            const regiao = providersData?.results?.[PAIS];
+
+            if (!regiao) {
+                container.innerHTML = '<p class="watch-empty">Não encontramos informações de streaming para o Brasil. Tente buscar o título diretamente nos apps da sua preferência.</p>';
+                linkEl.style.display = 'none';
+                return;
+            }
+
+            const tipos = [
+                { key: 'flatrate', label: 'Assinatura' },
+                { key: 'rent', label: 'Alugar' },
+                { key: 'buy', label: 'Comprar' },
+                { key: 'free', label: 'Grátis' }
+            ];
+
+            const chips = [];
+            const vistos = new Set();
+
+            for (const tipo of tipos) {
+                const lista = regiao[tipo.key] || [];
+                for (const p of lista) {
+                    if (vistos.has(p.provider_id)) continue;
+                    vistos.add(p.provider_id);
+                    const logo = p.logo_path
+                        ? `${IMG_BASE}/w92${p.logo_path}`
+                        : 'https://via.placeholder.com/32?text=?';
+                    const href = urlProvedor(p.provider_id, tituloFilme, regiao.link);
+                    chips.push(`
+                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="provider-chip" title="Abrir ${p.provider_name}">
+                            <img src="${logo}" alt="${p.provider_name}">
+                            <div>
+                                <strong>${p.provider_name}</strong>
+                                <span class="watch-type">${tipo.label} · clique para abrir</span>
+                            </div>
+                        </a>
+                    `);
+                }
+            }
+
+            if (chips.length === 0) {
+                container.innerHTML = '<p class="watch-empty">Este filme não está listado em streamings no Brasil no momento. Pode estar em cinemas ou chegar em breve às plataformas.</p>';
+            } else {
+                container.innerHTML = chips.join('');
+            }
+
+            if (regiao.link) {
+                linkEl.href = regiao.link;
+                linkEl.style.display = 'inline-block';
+            } else {
+                linkEl.style.display = 'none';
+            }
+        }
+
+        async function carregarMidiaPorId(id, tipo = 'movie', silencioso = false) {
+            if (!silencioso) salvarHomeAntesDeMidia();
+            erroDiv.innerText = '';
+            setLoading(true);
+            movieResult.classList.remove('visible');
+            detailToolbar.classList.remove('visible');
+            tipoAtualMidia = tipo;
+
+            try {
+                const [detalhesRes, providersRes] = await Promise.all([
+                    fetch(`https://api.themoviedb.org/3/${tipo}/${id}?api_key=${API_KEY}&language=pt-BR`),
+                    fetch(`https://api.themoviedb.org/3/${tipo}/${id}/watch/providers?api_key=${API_KEY}`)
+                ]);
+
+                const detalhes = await detalhesRes.json();
+                const providers = await providersRes.json();
+
+                if (detalhes.success === false) {
+                    erroDiv.innerText = 'Não foi possível carregar este título.';
+                    return;
+                }
+
+                exibirMidia(detalhes, providers, tipo);
+            } catch {
+                erroDiv.innerText = 'Erro ao conectar com o servidor.';
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function carregarFilmePorId(id) {
+            return carregarMidiaPorId(id, 'movie');
+        }
+
+        function exibirMidia(detalhes, providers, tipo = 'movie') {
+            const titulo = detalhes.title || detalhes.name;
+            tituloAtual = titulo;
+            midiaAtual = Cinefilo.itemFromDetalhes(detalhes, tipo);
+            document.getElementById('titulo').innerText = titulo;
+            document.getElementById('sinopse').innerText = detalhes.overview || 'Sinopse não disponível em português.';
+
+            const poster = document.getElementById('poster');
+            poster.src = detalhes.poster_path
+                ? `${IMG_BASE}/w500${detalhes.poster_path}`
+                : 'https://via.placeholder.com/220x330?text=Sem+Poster';
+            poster.alt = `Poster de ${titulo}`;
+
+            renderBadges(detalhes);
+            renderGeneros(detalhes, tipo);
+            renderOndeAssistir(providers, titulo);
+
+            movieResult.classList.add('visible');
+            detailToolbar.classList.add('visible');
+            atualizarBotaoFavorito();
+            trendingSection.style.display = 'none';
+            const fromUrl = new URLSearchParams(window.location.search).get('from');
+            if (!fromUrl) {
+                movieResult.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        async function buscarFilme() {
+            const nomeFilme = input.value.trim();
+            erroDiv.innerText = '';
+            movieResult.classList.remove('visible');
+            trendingSection.style.display = 'block';
+
+            if (!nomeFilme) {
+                erroDiv.innerText = 'Por favor, digite o nome de um filme.';
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                const url = `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&language=pt-BR&query=${encodeURIComponent(nomeFilme)}`;
+                const resposta = await fetch(url);
+                const dados = await resposta.json();
+
+                if (!dados.results?.length) {
+                    erroDiv.innerText = 'Filme não encontrado. Tente outro nome ou verifique a grafia.';
+                    return;
+                }
+
+                salvarHomeAntesDeMidia();
+                await carregarMidiaPorId(dados.results[0].id, 'movie', true);
+            } catch {
+                erroDiv.innerText = 'Erro ao conectar com o servidor.';
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function carregarEmAlta() {
+            const grid = document.getElementById('trending-grid');
+            try {
+                const res = await fetch(`https://api.themoviedb.org/3/trending/movie/week?api_key=${API_KEY}&language=pt-BR`);
+                const dados = await res.json();
+
+                grid.innerHTML = (dados.results || []).slice(0, 12).map(filme => {
+                    const ano = filme.release_date ? filme.release_date.split('-')[0] : '—';
+                    const poster = filme.poster_path
+                        ? `${IMG_BASE}/w342${filme.poster_path}`
+                        : 'https://via.placeholder.com/160x240?text=—';
+                    return `
+                        <article class="trend-card" data-id="${filme.id}" role="button" tabindex="0">
+                            <img src="${poster}" alt="${filme.title}" loading="lazy">
+                            <div class="info">
+                                <p class="title">${filme.title}</p>
+                                <p class="year">${ano}</p>
+                                <p class="rating">★ ${filme.vote_average?.toFixed(1) ?? '—'}</p>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                grid.querySelectorAll('.trend-card').forEach(card => {
+                    const id = card.dataset.id;
+                    const abrir = () => {
+                        salvarHomeAntesDeMidia();
+                        carregarMidiaPorId(id, 'movie', true);
+                    };
+                    card.addEventListener('click', abrir);
+                    card.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            abrir();
+                        }
+                    });
+                });
+            } catch {
+                grid.innerHTML = '<p class="watch-empty">Não foi possível carregar os destaques. Verifique sua conexão.</p>';
+            }
+        }
+
+        (async function iniciar() {
+            if (Cinefilo.shouldRestore('home')) {
+                const saved = Cinefilo.getPageState('home');
+                Cinefilo.clearRestore();
+                await restoreHome(saved);
+                return;
+            }
+
+            const p = new URLSearchParams(window.location.search);
+            const id = p.get('id');
+            const tipo = p.get('tipo') === 'tv' ? 'tv' : 'movie';
+            if (id) {
+                await carregarMidiaPorId(id, tipo, true);
+                return;
+            }
+
+            await carregarEmAlta();
+        })();
+    </script>
+</body>
+</html>

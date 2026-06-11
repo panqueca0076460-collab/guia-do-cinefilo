@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+    <title>Favoritos — Guia do Cinéfilo Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #08090d;
+            --surface: #12141c;
+            --surface-2: #1a1d28;
+            --border: #2a2f3d;
+            --accent: #66fcf1;
+            --accent-dim: #45a29e;
+            --gold: #e8c547;
+            --text: #e8eaed;
+            --muted: #8b92a5;
+            --danger: #ff6b6b;
+            --radius: 14px;
+            --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            --nav-radius: 999px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(102, 252, 241, 0.08), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(232, 197, 71, 0.05), transparent);
+            color: var(--text);
+            margin: 0;
+            min-height: 100vh;
+            line-height: 1.5;
+            padding-top: 72px;
+        }
+
+        .topbar-wrap {
+            position: fixed;
+            top: 16px;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            padding: 0 16px;
+            pointer-events: none;
+        }
+
+        .topbar {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--nav-radius);
+            box-shadow: var(--shadow);
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 18px;
+            border-radius: var(--nav-radius);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text);
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover { background: var(--surface-2); }
+        .nav-btn.active { background: var(--accent); color: var(--bg); }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 24px 48px;
+        }
+
+        .page h1 {
+            margin: 0 0 8px;
+            font-size: 1.75rem;
+        }
+
+        .page > p {
+            color: var(--muted);
+            margin: 0 0 28px;
+        }
+
+        .fav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+        }
+
+        .fav-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .fav-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+        }
+
+        .fav-card img {
+            width: 100%;
+            aspect-ratio: 2/3;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+        }
+
+        .fav-card .info { padding: 12px; }
+
+        .fav-card .title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 0 0 4px;
+            cursor: pointer;
+        }
+
+        .fav-card .meta { font-size: 0.8rem; color: var(--muted); }
+        .fav-card .rating { color: var(--gold); }
+
+        .btn-remover {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.75);
+            color: var(--danger);
+            font-size: 1.1rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .btn-remover:hover { background: var(--danger); color: #fff; }
+
+        .empty-box {
+            text-align: center;
+            padding: 64px 24px;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+        }
+
+        footer {
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="topbar-wrap">
+        <nav class="topbar" aria-label="Navegação principal">
+            <a href="index.html" class="nav-btn">Home</a>
+            <a href="generos.html" class="nav-btn">Gêneros</a>
+            <a href="favoritos.html" class="nav-btn active">Favoritos⭐</a>
+        </nav>
+    </div>
+
+    <div class="page">
+        <h1>Favoritos⭐</h1>
+        <p>Seus filmes e séries salvos neste navegador</p>
+        <div id="fav-grid" class="fav-grid"></div>
+    </div>
+
+    <footer>
+        Dados por <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        const IMG_BASE = 'https://image.tmdb.org/t/p/w342';
+        const grid = document.getElementById('fav-grid');
+
+        function getFavoritosState() {
+            return { scrollY: window.scrollY };
+        }
+
+        Cinefilo.ligarNavPersistencia(getFavoritosState, 'favoritos');
+
+        function abrirMidia(id, tipo) {
+            Cinefilo.savePageState('favoritos', getFavoritosState());
+            Cinefilo.irParaMidia(id, tipo, 'favoritos');
+        }
+
+        function renderFavoritos() {
+            const lista = Cinefilo.getFavoritos();
+            if (!lista.length) {
+                grid.innerHTML = '<p class="empty-box">Nenhum favorito ainda. Abra um filme e toque em <strong>Adicionar aos favoritos⭐</strong>.</p>';
+                return;
+            }
+
+            grid.innerHTML = lista.map(f => {
+                const poster = f.poster_path
+                    ? `${IMG_BASE}${f.poster_path}`
+                    : 'https://via.placeholder.com/160x240?text=—';
+                const nota = f.vote_average != null ? f.vote_average.toFixed(1) : '—';
+                return `
+                    <article class="fav-card" data-id="${f.id}" data-tipo="${f.tipo}">
+                        <button type="button" class="btn-remover" title="Remover dos favoritos" aria-label="Remover">×</button>
+                        <img src="${poster}" alt="${f.title}" data-open>
+                        <div class="info">
+                            <p class="title" data-open>${f.title}</p>
+                            <p class="meta">${f.year || '—'} · <span class="rating">★ ${nota}</span></p>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.fav-card').forEach(card => {
+                const id = card.dataset.id;
+                const tipo = card.dataset.tipo;
+                card.querySelector('.btn-remover').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    Cinefilo.removerFavorito(id, tipo);
+                    renderFavoritos();
+                });
+                card.querySelectorAll('[data-open]').forEach(el => {
+                    el.addEventListener('click', () => abrirMidia(id, tipo));
+                });
+            });
+        }
+
+        if (Cinefilo.shouldRestore('favoritos')) {
+            const saved = Cinefilo.getPageState('favoritos');
+            Cinefilo.clearRestore();
+            renderFavoritos();
+            if (saved?.scrollY) Cinefilo.restaurarScroll(saved.scrollY, 100);
+        } else {
+            renderFavoritos();
+        }
+    </script>
+</body>
+</html>

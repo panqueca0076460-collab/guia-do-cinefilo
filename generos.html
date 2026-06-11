@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+    <title>Gêneros — Guia do Cinéfilo Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #08090d;
+            --surface: #12141c;
+            --surface-2: #1a1d28;
+            --border: #2a2f3d;
+            --accent: #66fcf1;
+            --accent-dim: #45a29e;
+            --gold: #e8c547;
+            --text: #e8eaed;
+            --muted: #8b92a5;
+            --danger: #ff6b6b;
+            --radius: 14px;
+            --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            --nav-radius: 999px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(102, 252, 241, 0.08), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(232, 197, 71, 0.05), transparent);
+            color: var(--text);
+            margin: 0;
+            min-height: 100vh;
+            line-height: 1.5;
+            padding-top: 72px;
+        }
+
+        /* Topbar */
+        .topbar-wrap {
+            position: fixed;
+            top: 16px;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            padding: 0 16px;
+            pointer-events: none;
+        }
+
+        .topbar {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--nav-radius);
+            box-shadow: var(--shadow);
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: var(--nav-radius);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .nav-btn:hover { background: var(--surface-2); }
+        .nav-btn.active { background: var(--accent); color: var(--bg); }
+
+        .layout {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { position: static !important; }
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 88px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar h2 {
+            margin: 0 0 18px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .filter-group {
+            margin-bottom: 18px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .filter-group select,
+        .filter-group .input-text {
+            width: 100%;
+            padding: 11px 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .filter-group select:focus,
+        .filter-group .input-text:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(102, 252, 241, 0.12);
+        }
+
+        .select-clean {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            padding-right: 38px;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b92a5' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 12px;
+        }
+
+        .select-clean:hover { border-color: rgba(102, 252, 241, 0.4); }
+
+        .date-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .date-row .input-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tipo-toggle {
+            display: flex;
+            gap: 6px;
+            background: var(--surface-2);
+            border-radius: var(--nav-radius);
+            padding: 4px;
+        }
+
+        .tipo-toggle button {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: var(--nav-radius);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            color: var(--muted);
+            transition: 0.2s;
+        }
+
+        .tipo-toggle button.active {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .range-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .range-row input { flex: 1; }
+
+        .range-value {
+            font-size: 0.85rem;
+            color: var(--gold);
+            min-width: 2.5rem;
+            text-align: right;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+        }
+
+        .btn-aplicar {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            border-radius: var(--nav-radius);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-aplicar:hover { background: var(--accent-dim); }
+
+        .content-header {
+            margin-bottom: 24px;
+        }
+
+        .content-header h1 {
+            margin: 0 0 6px;
+            font-size: 1.75rem;
+        }
+
+        .content-header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+            gap: 18px;
+        }
+
+        .result-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            color: inherit;
+            transition: transform 0.2s, border-color 0.2s;
+            cursor: pointer;
+        }
+
+        .result-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+        }
+
+        .result-card img {
+            width: 100%;
+            aspect-ratio: 2/3;
+            object-fit: cover;
+            display: block;
+        }
+
+        .result-card .info { padding: 10px 12px; }
+
+        .result-card .title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 0 0 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .result-card .meta {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .result-card .rating { color: var(--gold); }
+
+        .loading-box, .empty-box {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 48px;
+            color: var(--muted);
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .load-more {
+            display: block;
+            margin: 28px auto 0;
+            padding: 12px 32px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--nav-radius);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .load-more:hover { border-color: var(--accent); }
+        .load-more:disabled { opacity: 0.5; cursor: wait; }
+
+        footer {
+            max-width: 1280px;
+            margin: 48px auto 0;
+            padding: 24px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="topbar-wrap">
+        <nav class="topbar" aria-label="Navegação principal">
+            <a href="index.html" class="nav-btn">Home</a>
+            <a href="generos.html" class="nav-btn active">Gêneros</a>
+            <a href="favoritos.html" class="nav-btn">Favoritos⭐</a>
+        </nav>
+    </div>
+
+    <div class="layout">
+        <aside class="sidebar" aria-label="Filtros">
+            <h2>Configurações</h2>
+
+            <div class="filter-group">
+                <label>Tipo</label>
+                <div class="tipo-toggle">
+                    <button type="button" id="tipo-movie" class="active">Filmes</button>
+                    <button type="button" id="tipo-tv">Séries</button>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label for="filtro-genero">Gênero</label>
+                <select id="filtro-genero" class="select-clean">
+                    <option value="">Carregando...</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filtro-nota">Nota mínima (TMDB / IMDb)</label>
+                <div class="range-row">
+                    <input type="range" id="filtro-nota" min="0" max="10" step="0.5" value="0">
+                    <span class="range-value" id="nota-valor">0</span>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Ano de lançamento</label>
+                <div class="date-row">
+                    <input type="text" class="input-text" id="ano-inicio" placeholder="De (ex: 2010)" inputmode="numeric" maxlength="4" autocomplete="off">
+                    <input type="text" class="input-text" id="ano-fim" placeholder="Até (ex: 2024)" inputmode="numeric" maxlength="4" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label for="filtro-ordenar">Ordenar por</label>
+                <select id="filtro-ordenar" class="select-clean">
+                    <option value="popularity.desc">Popularidade geral</option>
+                    <option value="trending_week">Em alta esta semana</option>
+                    <option value="vote_average.desc">Melhor nota</option>
+                    <option value="date.desc">Mais recentes</option>
+                    <option value="date.asc">Mais antigos</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn-aplicar" id="btn-aplicar">Aplicar filtros</button>
+        </aside>
+
+        <main>
+            <div class="content-header">
+                <h1 id="page-title">Explorar por gênero</h1>
+                <p id="page-subtitle">Selecione um gênero e ajuste os filtros na barra lateral</p>
+            </div>
+            <div id="results-grid" class="results-grid"></div>
+            <button type="button" class="load-more" id="btn-mais" style="display:none">Carregar mais</button>
+        </main>
+    </div>
+
+    <footer>
+        Dados por <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        const API_KEY = 'a495061c643462662551b469f782de09';
+        const IMG_BASE = 'https://image.tmdb.org/t/p';
+
+        let generosCache = [];
+        let tipoAtual = 'movie';
+        let paginaAtual = 1;
+        let totalPaginas = 1;
+        let carregando = false;
+        let modoTrending = false;
+
+        const params = new URLSearchParams(window.location.search);
+        const generoInicial = params.get('genero') || '';
+        const tipoInicial = params.get('tipo') === 'tv' ? 'tv' : 'movie';
+
+        const elGenero = document.getElementById('filtro-genero');
+        const elNota = document.getElementById('filtro-nota');
+        const elNotaValor = document.getElementById('nota-valor');
+        const elAnoInicio = document.getElementById('ano-inicio');
+        const elAnoFim = document.getElementById('ano-fim');
+        const elOrdenar = document.getElementById('filtro-ordenar');
+        const elGrid = document.getElementById('results-grid');
+        const elTitle = document.getElementById('page-title');
+        const elSubtitle = document.getElementById('page-subtitle');
+        const btnMais = document.getElementById('btn-mais');
+        const btnMovie = document.getElementById('tipo-movie');
+        const btnTv = document.getElementById('tipo-tv');
+
+        function getGenerosState() {
+            return {
+                scrollY: window.scrollY,
+                tipo: tipoAtual,
+                genero: elGenero.value,
+                nota: elNota.value,
+                anoInicio: elAnoInicio.value,
+                anoFim: elAnoFim.value,
+                ordenar: elOrdenar.value,
+                pagina: paginaAtual
+            };
+        }
+
+        Cinefilo.ligarNavPersistencia(getGenerosState, 'generos');
+
+        function wireResultCards() {
+            elGrid.querySelectorAll('.result-card').forEach(card => {
+                const abrir = () => {
+                    Cinefilo.savePageState('generos', getGenerosState());
+                    Cinefilo.irParaMidia(card.dataset.id, card.dataset.tipo, 'generos');
+                };
+                card.addEventListener('click', abrir);
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        abrir();
+                    }
+                });
+            });
+        }
+
+        async function restoreGeneros(state) {
+            tipoAtual = state.tipo || 'movie';
+            btnMovie.classList.toggle('active', tipoAtual === 'movie');
+            btnTv.classList.toggle('active', tipoAtual === 'tv');
+            await carregarListaGeneros();
+            elGenero.value = state.genero || '';
+            elNota.value = state.nota ?? '0';
+            elNotaValor.textContent = parseFloat(elNota.value).toFixed(1);
+            elAnoInicio.value = state.anoInicio || '';
+            elAnoFim.value = state.anoFim || '';
+            elOrdenar.value = state.ordenar || 'popularity.desc';
+            paginaAtual = 1;
+            if (state.genero) {
+                await buscarDiscover(1, false);
+                for (let p = 2; p <= (state.pagina || 1); p++) {
+                    paginaAtual = p;
+                    await buscarDiscover(p, true);
+                }
+            }
+            Cinefilo.restaurarScroll(state.scrollY, 250);
+        }
+
+        elNota.addEventListener('input', () => {
+            elNotaValor.textContent = parseFloat(elNota.value).toFixed(1);
+        });
+
+        function setTipo(tipo) {
+            tipoAtual = tipo;
+            btnMovie.classList.toggle('active', tipo === 'movie');
+            btnTv.classList.toggle('active', tipo === 'tv');
+            const url = new URL(window.location.href);
+            url.searchParams.set('tipo', tipo);
+            window.history.replaceState({}, '', url);
+            carregarListaGeneros();
+        }
+
+        btnMovie.addEventListener('click', () => setTipo('movie'));
+        btnTv.addEventListener('click', () => setTipo('tv'));
+
+        function parseAno(val) {
+            const n = parseInt(String(val).trim(), 10);
+            return Number.isFinite(n) ? n : null;
+        }
+
+        async function carregarListaGeneros() {
+            elGenero.innerHTML = '<option value="">Carregando...</option>';
+            try {
+                const res = await fetch(
+                    `https://api.themoviedb.org/3/genre/${tipoAtual}/list?api_key=${API_KEY}&language=pt-BR`
+                );
+                const data = await res.json();
+                generosCache = data.genres || [];
+                const opts = generosCache
+                    .sort((a, b) => a.name.localeCompare(b.name, 'pt'))
+                    .map(g => `<option value="${g.id}">${g.name}</option>`)
+                    .join('');
+                elGenero.innerHTML = `<option value="">— Escolha um gênero —</option>${opts}`;
+
+                if (generoInicial && tipoAtual === tipoInicial) {
+                    elGenero.value = generoInicial;
+                }
+                atualizarTitulo();
+            } catch {
+                elGenero.innerHTML = '<option value="">Erro ao carregar</option>';
+            }
+        }
+
+        function atualizarTitulo() {
+            const g = generosCache.find(x => String(x.id) === String(elGenero.value));
+            const nome = g?.name || elGenero.selectedOptions[0]?.text || 'Gênero';
+            const tipoLabel = tipoAtual === 'movie' ? 'Filmes' : 'Séries';
+            elTitle.textContent = elGenero.value ? `${nome} — ${tipoLabel}` : `Explorar ${tipoLabel}`;
+            elSubtitle.textContent = elGenero.value
+                ? 'Resultados conforme os filtros aplicados'
+                : 'Escolha um gênero na barra lateral para começar';
+        }
+
+        function cardHtml(item) {
+            const titulo = item.title || item.name || '—';
+            const data = item.release_date || item.first_air_date || '';
+            const ano = data ? data.split('-')[0] : '—';
+            const poster = item.poster_path
+                ? `${IMG_BASE}/w342${item.poster_path}`
+                : 'https://via.placeholder.com/155x232?text=—';
+            const nota = item.vote_average?.toFixed(1) ?? '—';
+            return `
+                <article class="result-card" data-id="${item.id}" data-tipo="${tipoAtual}" role="button" tabindex="0">
+                    <img src="${poster}" alt="${titulo}" loading="lazy">
+                    <div class="info">
+                        <p class="title">${titulo}</p>
+                        <p class="meta">${ano} · <span class="rating">★ ${nota}</span></p>
+                    </div>
+                </article>
+            `;
+        }
+
+        async function buscarTrendingSemana(generoId) {
+            const res = await fetch(
+                `https://api.themoviedb.org/3/trending/${tipoAtual}/week?api_key=${API_KEY}&language=pt-BR`
+            );
+            const data = await res.json();
+            let lista = data.results || [];
+            if (generoId) {
+                const gid = parseInt(generoId, 10);
+                lista = lista.filter(item => item.genre_ids?.includes(gid));
+            }
+            const notaMin = parseFloat(elNota.value);
+            if (notaMin > 0) lista = lista.filter(item => item.vote_average >= notaMin);
+            const anoIni = parseAno(elAnoInicio.value);
+            const anoFim = parseAno(elAnoFim.value);
+            if (anoIni || anoFim) {
+                lista = lista.filter(item => {
+                    const d = item.release_date || item.first_air_date;
+                    if (!d) return false;
+                    const y = parseInt(d.split('-')[0], 10);
+                    if (anoIni && y < anoIni) return false;
+                    if (anoFim && y > anoFim) return false;
+                    return true;
+                });
+            }
+            return lista;
+        }
+
+        async function buscarDiscover(pagina, append) {
+            const generoId = elGenero.value;
+            if (!generoId) {
+                elGrid.innerHTML = '<p class="empty-box">Selecione um gênero para ver os títulos.</p>';
+                btnMais.style.display = 'none';
+                return;
+            }
+
+            modoTrending = elOrdenar.value === 'trending_week';
+
+            if (modoTrending && pagina === 1) {
+                elGrid.innerHTML = '<div class="loading-box"><div class="spinner"></div><p>Carregando em alta da semana...</p></div>';
+                const lista = await buscarTrendingSemana(generoId);
+                elGrid.innerHTML = lista.length
+                    ? lista.map(cardHtml).join('')
+                    : '<p class="empty-box">Nenhum título em alta nesta semana para este gênero e filtros.</p>';
+                wireResultCards();
+                btnMais.style.display = 'none';
+                atualizarTitulo();
+                const url = new URL(window.location.href);
+                url.searchParams.set('genero', generoId);
+                url.searchParams.set('tipo', tipoAtual);
+                window.history.replaceState({}, '', url);
+                return;
+            }
+
+            if (modoTrending) return;
+
+            const sortMap = {
+                'popularity.desc': 'popularity.desc',
+                'vote_average.desc': 'vote_average.desc',
+                'date.desc': tipoAtual === 'movie' ? 'primary_release_date.desc' : 'first_air_date.desc',
+                'date.asc': tipoAtual === 'movie' ? 'primary_release_date.asc' : 'first_air_date.asc'
+            };
+
+            const qs = new URLSearchParams({
+                api_key: API_KEY,
+                language: 'pt-BR',
+                with_genres: generoId,
+                sort_by: sortMap[elOrdenar.value] || 'popularity.desc',
+                page: String(pagina),
+                'vote_count.gte': '50'
+            });
+
+            const notaMin = parseFloat(elNota.value);
+            if (notaMin > 0) qs.set('vote_average.gte', String(notaMin));
+
+            const anoIni = parseAno(elAnoInicio.value);
+            const anoFim = parseAno(elAnoFim.value);
+            const dateKey = tipoAtual === 'movie' ? 'primary_release_date' : 'first_air_date';
+            if (anoIni) qs.set(`${dateKey}.gte`, `${anoIni}-01-01`);
+            if (anoFim) qs.set(`${dateKey}.lte`, `${anoFim}-12-31`);
+
+            if (!append) {
+                elGrid.innerHTML = '<div class="loading-box"><div class="spinner"></div><p>Carregando...</p></div>';
+            }
+
+            const res = await fetch(`https://api.themoviedb.org/3/discover/${tipoAtual}?${qs}`);
+            const data = await res.json();
+            totalPaginas = data.total_pages || 1;
+
+            const html = (data.results || []).map(cardHtml).join('');
+            if (append) elGrid.insertAdjacentHTML('beforeend', html);
+            else {
+                elGrid.innerHTML = html || '<p class="empty-box">Nenhum resultado com esses filtros.</p>';
+            }
+            wireResultCards();
+
+            btnMais.style.display = pagina < totalPaginas ? 'block' : 'none';
+            btnMais.disabled = false;
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('genero', generoId);
+            url.searchParams.set('tipo', tipoAtual);
+            window.history.replaceState({}, '', url);
+            atualizarTitulo();
+        }
+
+        async function aplicarFiltros(reset = true) {
+            if (carregando) return;
+            if (!elGenero.value) {
+                elGrid.innerHTML = '<p class="empty-box">Selecione um gênero para ver os títulos.</p>';
+                btnMais.style.display = 'none';
+                atualizarTitulo();
+                return;
+            }
+            carregando = true;
+            if (reset) paginaAtual = 1;
+            try {
+                await buscarDiscover(paginaAtual, !reset);
+            } catch {
+                elGrid.innerHTML = '<p class="empty-box">Erro ao carregar. Tente novamente.</p>';
+            } finally {
+                carregando = false;
+            }
+        }
+
+        document.getElementById('btn-aplicar').addEventListener('click', () => aplicarFiltros(true));
+        elGenero.addEventListener('change', () => {
+            atualizarTitulo();
+            aplicarFiltros(true);
+        });
+
+        btnMais.addEventListener('click', async () => {
+            if (modoTrending || paginaAtual >= totalPaginas) return;
+            btnMais.disabled = true;
+            paginaAtual++;
+            await aplicarFiltros(false);
+        });
+
+        tipoAtual = tipoInicial;
+        btnMovie.classList.toggle('active', tipoAtual === 'movie');
+        btnTv.classList.toggle('active', tipoAtual === 'tv');
+
+        (async function init() {
+            if (Cinefilo.shouldRestore('generos')) {
+                const saved = Cinefilo.getPageState('generos');
+                Cinefilo.clearRestore();
+                if (saved) {
+                    await restoreGeneros(saved);
+                    return;
+                }
+            }
+
+            await carregarListaGeneros();
+            if (generoInicial && tipoAtual === tipoInicial) {
+                elGenero.value = generoInicial;
+                await aplicarFiltros(true);
+            }
+        })();
+    </script>
+</body>
+</html>
